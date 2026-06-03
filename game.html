@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERPUNK Open-World Idle MMORPG v2.5</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Sarabun:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', 'Orbitron', sans-serif; background-color: #030712; }
+        .neon-text { text-shadow: 0 0 10px rgba(6, 182, 212, 0.7), 0 0 20px rgba(6, 182, 212, 0.5); }
+        .glow-1 { animation: glowCyan 2s infinite alternate; }
+        .glow-2 { animation: glowMagenta 1.5s infinite alternate; box-shadow: 0 0 20px #ec4899; }
+        .glow-god { animation: glowGod 1s infinite alternate; box-shadow: 0 0 35px #eab308; border: 3px solid #eab308 !important; }
+        @keyframes glowCyan { from { box-shadow: 0 0 5px #06b6d4; } to { box-shadow: 0 0 20px #06b6d4; } }
+        @keyframes glowMagenta { from { box-shadow: 0 0 5px #ec4899; } to { box-shadow: 0 0 25px #ec4899; } }
+        @keyframes glowGod { from { box-shadow: 0 0 10px #eab308; transform: scale(1.01); } to { box-shadow: 0 0 35px #f59e0b; transform: scale(1.03); } }
+        .hit-effect { animation: shake 0.2s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .glitch-admin-text { text-shadow: 0 0 8px #ef4444; animation: blinkAdmin 0.8s infinite; }
+        @keyframes blinkAdmin { 0%, 100% { opacity: 1; color: #ef4444; } 50% { opacity: 0.6; color: #f97316; } }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen pb-12">
+
+    <!-- Top Navigation -->
+    <header class="bg-gray-900 border-b border-cyan-500/30 p-4 sticky top-0 z-40 backdrop-blur-md bg-opacity-80">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-wider text-cyan-400 font-['Orbitron'] neon-text">CYBERPUNK Open-World v2.5</h1>
+                <p class="text-xs text-gray-400">Class: <span id="txt-class" class="text-yellow-400 font-bold">Novice Hacker</span></p>
+            </div>
+            
+            <div id="event-banner" class="hidden bg-red-950/80 border border-red-500 text-red-400 px-4 py-2 rounded animate-pulse flex items-center gap-2">
+                <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                <span class="text-sm font-bold tracking-widest font-['Orbitron']">🚨 SPECIAL EVENT ACTIVE (DROP x1000) 🚨</span>
+            </div>
+
+            <div class="flex gap-6 text-sm">
+                <div>💰 ทอง: <span id="txt-gold" class="text-yellow-400 font-bold">1,000</span></div>
+                <div>📊 Lv: <span id="txt-level" class="text-cyan-400 font-bold">1</span> (<span id="txt-exp">0</span>/<span id="txt-maxexp">100</span>)</div>
+                <div>💎 ชิปตีบวก: <span id="txt-mat-count" class="text-purple-400 font-bold">0</span></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 mt-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        <!-- Left Column: Profile -->
+        <section class="lg:col-span-1 bg-gray-900/60 p-5 rounded-xl border border-gray-800 backdrop-blur-sm">
+            <div id="profile-card" class="text-center p-4 rounded-lg bg-gray-950 border border-gray-800 relative overflow-hidden">
+                <div class="w-20 h-20 bg-gradient-to-tr from-cyan-500 to-purple-600 rounded-full mx-auto flex items-center justify-center text-3xl mb-3 shadow-lg">🤖</div>
+                <h3 id="profile-name" class="font-bold text-lg text-white">ผู้เล่น (คุณ)</h3>
+                <p id="txt-godmode-tag" class="text-xs text-red-500 font-bold hidden">[GOD MODE ACTIVE]</p>
+                <div id="aura-title" class="text-xs font-bold mt-1 text-gray-500">ผู้บุกเบิกโลกไซเบอร์</div>
+                
+                <div class="mt-4 grid grid-cols-2 gap-2 text-left text-xs bg-gray-900 p-3 rounded">
+                    <div>❤️ HP: <span id="stat-hp">100/100</span></div>
+                    <div>🧪 MP: <span id="stat-mp">50/50</span></div>
+                    <div>🛡️ DEF: <span id="stat-def">10</span></div>
+                    <div>💥 Crit: <span id="stat-crit">5%</span></div>
+                    <div>🔥 C.Dmg: <span id="stat-critdmg">150%</span></div>
+                </div>
+
+                <div class="mt-3 grid grid-cols-5 gap-1 text-[10px] text-center font-bold">
+                    <div class="bg-gray-800 p-1 rounded text-red-300">STR<br><span id="stat-str">10</span></div>
+                    <div class="bg-gray-800 p-1 rounded text-blue-300">INT<br><span id="stat-int">10</span></div>
+                    <div class="bg-gray-800 p-1 rounded text-green-300">AGI<br><span id="stat-agi">10</span></div>
+                    <div class="bg-gray-800 p-1 rounded text-yellow-300">DEX<br><span id="stat-dex">10</span></div>
+                    <div class="bg-gray-800 p-1 rounded text-pink-300">LUK<br><span id="stat-luk">10</span></div>
+                </div>
+            </div>
+
+            <!-- Equipment -->
+            <div class="mt-6">
+                <h4 class="font-bold text-sm text-cyan-400 mb-2 tracking-wider font-['Orbitron']">🛠️ EQUIPMENT SLOTS</h4>
+                <div class="space-y-2 text-xs">
+                    <div class="p-2 bg-gray-950 rounded flex justify-between border border-gray-800">🎩 Hat: <span id="eq-hat" class="text-gray-400">ไม่มี</span></div>
+                    <div class="p-2 bg-gray-950 rounded flex justify-between border border-gray-800">👕 Armor: <span id="eq-armor" class="text-gray-400">ไม่มี</span></div>
+                    <div class="p-2 bg-gray-950 rounded flex justify-between border border-gray-800">👖 Pants: <span id="eq-pants" class="text-gray-400">ไม่มี</span></div>
+                    <div class="p-2 bg-gray-950 rounded flex justify-between border border-gray-800">⚔️ Weapon: <span id="eq-weapon" class="text-gray-400">ไม่มี</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Navigation Tabs & Gameplay -->
+        <section class="lg:col-span-3 flex flex-col">
+            <div class="flex flex-wrap gap-2 bg-gray-900 p-2 rounded-xl mb-4 border border-gray-800">
+                <button onclick="switchTab('farm')" class="tab-btn bg-cyan-600 text-white px-3 py-2 rounded-lg text-xs font-bold">⚔️ ฟาร์มเลเวล</button>
+                <button onclick="switchTab('craft')" class="tab-btn bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg text-xs font-bold text-green-400">⚒️ ระบบคราฟต์</button>
+                <button onclick="switchTab('boss')" class="tab-btn bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg text-xs font-bold">👹 ห้องบอส (10)</button>
+                <button onclick="switchTab('gacha')" class="tab-btn bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg text-xs font-bold">🎲 สุ่มแฟชั่น</button>
+                <button onclick="switchTab('upgrade')" class="tab-btn bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg text-xs font-bold">🔺 ตีบวก Auto</button>
+                <button onclick="switchTab('shop')" class="tab-btn bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg text-xs font-bold">🛒 ร้านค้า ITEM</button>
+                <button onclick="switchTab('rank')" class="tab-btn bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg text-xs font-bold">🏆 Rank</button>
+                <button onclick="openAdminModal()" class="bg-red-950 text-red-400 border border-red-800 hover:bg-red-900 px-3 py-2 rounded-lg text-xs font-bold ml-auto">🔑 Admin Panel</button>
+            </div>
+
+            <div class="bg-gray-900/40 p-6 rounded-xl border border-gray-800 flex-1 min-h-[460px]">
+                
+                <!-- FARM TAB -->
+                <div id="tab-farm" class="tab-content space-y-4">
+                    <div class="flex justify-between items-center bg-gray-950 p-4 rounded-lg border border-cyan-500/20">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">ด่าน Open-World: <span id="txt-stage" class="text-cyan-400 font-['Orbitron']">1</span></h3>
+                            <p class="text-xs text-gray-400">มอนสเตอร์เป้าหมาย: <span id="txt-enemy-name">Cyber Drone</span></p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="btn-autofarm" onclick="toggleAutoFarm()" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded text-xs font-bold">🔓 เปิด Auto Farm</button>
+                        </div>
+                    </div>
+
+                    <div id="battle-box" class="bg-gray-950 p-6 rounded-lg text-center border border-gray-800 relative overflow-hidden">
+                        <div id="enemy-sprite" class="text-5xl mb-4 transition-transform duration-100">👾</div>
+                        <div class="w-full bg-gray-800 rounded-full h-3 mb-2 max-w-md mx-auto">
+                            <div id="enemy-hp-bar" class="bg-red-500 h-3 rounded-full transition-all duration-100" style="width: 100%"></div>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-4">HP มอนสเตอร์: <span id="txt-enemy-hp">50/50</span></p>
+                        <button id="btn-attack" onclick="manualAttack()" class="bg-gradient-to-r from-red-600 to-orange-500 text-white font-bold font-['Orbitron'] py-2 px-10 rounded-xl text-xs tracking-widest active:scale-95">
+                            🔥 EXECUTE ATTACK
+                        </button>
+                    </div>
+
+                    <div class="bg-gray-950 p-3 rounded border border-gray-800">
+                        <h4 class="text-xs font-bold text-gray-400 mb-1">📝 Log การฟาร์ม Open-World</h4>
+                        <div id="combat-log" class="text-xs space-y-1 h-20 overflow-y-auto font-mono text-cyan-300"></div>
+                    </div>
+                </div>
+
+                <!-- CRAFTING TAB -->
+                <div id="tab-craft" class="tab-content hidden space-y-4">
+                    <h3 class="text-lg font-bold text-green-400 font-['Orbitron']">⚒️ QUANTUM CRAFTING ENGINE (ระบบคราฟต์เสี่ยงดวงกันของเฟ้อ)</h3>
+                    <p class="text-xs text-gray-400">รวบรวมวัตถุดิบแยกสีตามความหายาก คราฟต์ล้มเหลวของจะหายทันทีเพื่อรักษาเสถียรภาพเศรษฐกิจ</p>
+                    <div id="crafting-recipes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[350px] overflow-y-auto pr-2"></div>
+                </div>
+
+                <!-- BOSS TAB -->
+                <div id="tab-boss" class="tab-content hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-white">👹 ห้องบอสเปลี่ยนสายอาชีพ (Boss Matrix Challenge)</h3>
+                        <div id="boss-loading-status" class="text-xs text-orange-400 font-bold animate-pulse hidden">🛡️ กำลังเจาะระบบไฟร์วอลล์บอส โปรดรอผลการประมวลคอมแบท...</div>
+                    </div>
+                    <div id="boss-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto"></div>
+                </div>
+
+                <!-- GACHA TAB -->
+                <div id="tab-gacha" class="tab-content hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-white">🎲 สุ่มชุดแฟชั่นสเตตัสเฉพาะสาย</h3>
+                        <span class="text-xs bg-yellow-950 text-yellow-400 border border-yellow-800 px-2 py-1 rounded">500 ทอง / สุ่ม</span>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                        <button onclick="rollGacha('hat')" class="p-3 bg-gray-950 border border-cyan-500/30 rounded-xl font-bold text-xs">🎩 สุ่มหมวก</button>
+                        <button onclick="rollGacha('armor')" class="p-3 bg-gray-950 border border-pink-500/30 rounded-xl font-bold text-xs">👕 สุ่มเสื้อเกราะ</button>
+                        <button onclick="rollGacha('pants')" class="p-3 bg-gray-950 border border-purple-500/30 rounded-xl font-bold text-xs">👖 สุ่มกางเกง</button>
+                        <button onclick="rollGacha('weapon')" class="p-3 bg-gray-950 border border-yellow-500/30 rounded-xl font-bold text-xs">⚔️ สุ่มอาวุธ</button>
+                    </div>
+                    <div id="gacha-display" class="bg-gray-950 border border-gray-800 h-24 rounded-xl flex items-center justify-center text-sm font-mono text-pink-400">
+                        [ เลือกส่วนที่ต้องการวิเคราะห์โครงสร้างกาชา ]
+                    </div>
+                </div>
+
+                <!-- UPGRADE TAB -->
+                <div id="tab-upgrade" class="tab-content hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-white">🔺 พัฒนาชุดแฟชั่นไฮเทค (สูงสุด +99)</h3>
+                        <button id="btn-autoupgrade" onclick="toggleAutoUpgrade()" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-xs font-bold">🔄 เปิดตีบวก Auto</button>
+                    </div>
+                    <div id="upgrade-inventory" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[320px] overflow-y-auto"></div>
+                </div>
+
+                <!-- SHOP TAB -->
+                <div id="tab-shop" class="tab-content hidden space-y-4">
+                    <h3 class="text-lg font-bold text-white">🛒 ร้านค้าคลาวด์ไอเทมสนับสนุน</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[250px] overflow-y-auto" id="shop-items-container"></div>
+                    <div class="p-3 bg-gray-950 rounded border border-gray-800 text-xs">
+                        <h4 class="font-bold text-cyan-400 mb-1">⚡ บัฟเซิร์ฟเวอร์ที่กำลังทำงาน:</h4>
+                        <div id="active-buffs" class="text-gray-400 space-y-1">ไม่มีบัฟทำงานอยู่</div>
+                    </div>
+                </div>
+
+                <!-- RANK TAB -->
+                <div id="tab-rank" class="tab-content hidden space-y-4">
+                    <h3 class="text-lg font-bold text-white">🏆 ตารางอันดับความเทพโอเพ่นเวิลด์ (TOP 5)</h3>
+                    <div class="bg-gray-950 rounded-lg overflow-hidden border border-gray-800">
+                        <table class="w-full text-left text-xs text-gray-300">
+                            <thead class="bg-gray-900 text-cyan-400 font-bold">
+                                <tr>
+                                    <th class="p-3">อันดับ</th>
+                                    <th class="p-3">ชื่อโปรไฟล์</th>
+                                    <th class="p-3">คลาสอาชีพ</th>
+                                    <th class="p-3">เลเวล</th>
+                                    <th class="p-3">พลังออร่า</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rank-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- INVENTORY BOX -->
+    <section class="max-w-7xl mx-auto px-4 mt-6">
+        <div class="bg-gray-900/60 p-5 rounded-xl border border-gray-800 backdrop-blur-sm">
+            <h3 class="text-sm font-bold text-cyan-400 font-['Orbitron'] tracking-wider mb-3">🎒 คลังเก็บของรวม (แยกสีความหายากของไอเทมสัญชาติ MMORPG)</h3>
+            <div id="player-inventory" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3 max-h-[250px] overflow-y-auto"></div>
+        </div>
+    </section>
+
+    <!-- ADMIN MODAL -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-gray-900 border-2 border-red-500 rounded-xl w-full max-w-4xl p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-red-500/30 pb-3 mb-4">
+                <h2 class="text-xl font-bold font-['Orbitron'] text-red-500">🛑 MATRIX ROOT ADMIN CONTROLLER</h2>
+                <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white text-xl">&times;</button>
+            </div>
+
+            <div id="admin-auth" class="space-y-4 text-center py-6">
+                <input type="password" id="admin-pass-input" placeholder="กรอกรหัสแอดมิน..." class="bg-black border border-red-500/50 text-center rounded p-2 text-red-400 font-['Orbitron'] tracking-widest">
+                <br>
+                <button onclick="authenticateAdmin()" class="bg-red-600 text-white font-bold px-6 py-2 rounded text-xs">ยืนยันสิทธิ์เข้าถึง</button>
+            </div>
+
+            <div id="admin-panel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                <div class="space-y-4 bg-gray-950 p-4 rounded border border-gray-800">
+                    <h3 class="font-bold text-red-400 border-b border-gray-800 pb-1">🪄 ระบบเสกพลัง & ไอเทม</h3>
+                    <div>
+                        <label class="block mb-1 text-gray-400">เป้าหมายรับของ:</label>
+                        <select id="adm-target" class="w-full bg-gray-900 border border-gray-700 p-1 rounded text-white">
+                            <option value="player">ตัวฉันเอง (ผู้เล่นหลัก)</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="adminGiveGold()" class="bg-yellow-600 text-white p-2 rounded font-bold">💰 เสกทอง +50,000</button>
+                        <button onclick="adminGiveMat()" class="bg-purple-600 text-white p-2 rounded font-bold">💎 เสกชิปตีบวก +100</button>
+                    </div>
+                    <hr class="border-gray-800">
+                    <h3 class="font-bold text-red-400 border-b border-gray-800 pb-1">📦 เลือกเสกไอเทมใดๆ ในเซิร์ฟเวอร์</h3>
+                    <div class="space-y-2">
+                        <select id="adm-fashion-id" class="w-full bg-gray-900 border border-gray-700 p-1 rounded text-white"></select>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="adm-fashion-plus" min="0" max="99" value="0" class="bg-gray-900 border border-gray-700 p-1 rounded text-white" placeholder="ระดับบวก">
+                            <input type="number" id="adm-item-qty" min="1" value="1" class="bg-gray-900 border border-gray-700 p-1 rounded text-white" placeholder="จำนวน">
+                        </div>
+                        <button onclick="adminSpawnItemReal()" class="w-full bg-pink-600 text-white p-2 rounded font-bold">✨ ส่งไอเทมเข้ากระเป๋า</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CORE LOGIC ENGINE -->
+    <script>
+        // RARITY DEFINITION DEFINITIONS
+        const RARITY_MAP = {
+            common: { name: "Common", color: "text-gray-400", bg: "bg-gray-950/80 border-gray-800" },
+            uncommon: { name: "Uncommon", color: "text-green-400", bg: "bg-green-950/20 border-green-500/30" },
+            rare: { name: "Rare", color: "text-blue-400", bg: "bg-blue-950/30 border-blue-500/40" },
+            epic: { name: "Epic", color: "text-purple-400", bg: "bg-purple-950/30 border-purple-500/40" },
+            legendary: { name: "Legendary", color: "text-yellow-400", bg: "bg-yellow-950/30 border-yellow-500/50" },
+            admin: { name: "Glitch Admin", color: "glitch-admin-text", bg: "bg-red-950/40 border-red-500" }
+        };
+
+        const FASHION_DATABASE = {
+            hat: [{ id: "hat_1", name: "หมวกโปรแกรมเมอร์ถังแตก", stat: "int", val: 5, rarity: "common" }, { id: "hat_2", name: "หูฟังนีออนไซเบอร์", stat: "agi", val: 5, rarity: "uncommon" }, { id: "hat_3", name: "หน้ากากแฮกเกอร์เงา", stat: "luk", val: 8, rarity: "rare" }, { id: "hat_4", name: "แว่นตา AR อัจฉริยะ", stat: "dex", val: 12, rarity: "epic" }],
+            armor: [{ id: "armor_1", name: "แจ็คเก็ตหนังสะท้อนแสง", stat: "def", val: 10, rarity: "common" }, { id: "armor_2", name: "โค้ทนาโนเกราะเบา", stat: "agi", val: 8, rarity: "uncommon" }, { id: "armor_3", name: "สูทเหล็กไซเบอร์เนติก", stat: "str", val: 15, rarity: "rare" }, { id: "armor_4", name: "เกราะปฏิสสารควอนตัม", stat: "def", val: 45, rarity: "epic" }],
+            pants: [{ id: "pants_1", name: "กางเกงสตรีทลุยไฟ", stat: "str", val: 4, rarity: "common" }, { id: "pants_2", name: "กางเกงคาร์โก้เทคแวร์", stat: "dex", val: 8, rarity: "uncommon" }, { id: "pants_3", name: "กางเกงพลังงานพลาสม่า", stat: "int", val: 12, rarity: "rare" }, { id: "pants_4", name: "ยีนส์แร็ปเปอร์โอเวอร์คล็อก", stat: "agi", val: 20, rarity: "epic" }],
+            weapon: [{ id: "weapon_1", name: "ดาบเลเซอร์ RGB", stat: "str", val: 25, rarity: "common" }, { id: "weapon_2", name: "ปืนพลาสม่าคู่", stat: "dex", val: 22, rarity: "uncommon" }, { id: "weapon_3", name: "ถุงมือควอนตัมสแมชเชอร์", stat: "crit", val: 15, rarity: "rare" }, { id: "weapon_4", name: "เคียวตัดมิติข้อมูลสูญหาย", stat: "critdmg", val: 60, rarity: "epic" }]
+        };
+
+        // 50 ITEMS GENERATION WITH ASSIGNED RARITIES TO BALANCE THE SERVER
+        const WORLD_ITEMS_DATABASE = [];
+        const categories = ["explore", "stim", "core", "implant", "mount"];
+        const prefixes = ["ชิปถอดรหัสแร่ควอนตัม", "โดรนสแกนเศษเหล็กนาโน", "การ์ดผ่านทางนีโอนาเบีย", "ค้อนนาโนโครงสร้างเหล็ก", "เครื่องดักสัญญาณไวไฟมืด", "ถังเก็บน้ำมันชีวภาพ", "ชิปขยายขอบเขตเรดาร์", "แว่นตาระบุพิกัดสมบัติ", "ถุงมือเก็บประจุวงจร", "ตั๋วเครือข่ายความเร็วแสง", "ไฮเปอร์โอเวอร์ไดรฟ์แอมพูล", "นาโนชิลด์เซรั่มเข้มข้น", "ยาฉีดกระตุ้นสมองอัลฟ่า", "พลาสม่าฮีลลิ่งเจลพกพา", "ไซเบอร์เนติกอะดรีนาลีน", "น้ำตาลกลูโคสแฮกเกอร์", "เซรั่มต่อต้านมัลแวร์ระบบ", "เครื่องกระตุ้นหัวใจอิเล็กตรอน", "สเปรย์ระบายความร้อน CPU", "สารสกัดผลึกคริปโตเหลว", "แกนกลาง AI ที่พังทลาย", "การ์ดจอแฮกเกอร์สภาพละลาย", "เศษเสี้ยวเซิร์ฟเวอร์มิติที่ 13", "หัวใจกลไกไททันเหล็กกล้า", "ชิปข้อมูลลับรัฐบาลไซเบอร์", "ไดรฟ์บันทึกวิญญาณดิจิทัล", "เศษหน้ากากดวงตาพระเจ้า", "พลาสม่าคอนเดนเซอร์บริสุทธิ์", "ผลึกดาร์กเว็บเรืองแสง", "รหัสผ่านรูทโลกไซเบอร์", "เลนส์เลเซอร์ X-Ray ตาขวา", "โครงกระดูกไทเทเนียมเบา", "ปอดสังเคราะห์พลังไฮโดรเจน", "ชิปประมวลผลสมองกลสองคอร์", "เกราะผิวหนังนาโนคาร์บอน", "ไมโครชิปปลูกถ่ายปลายนิ้ว", "ตัวนำกระแสไฟฟ้ากระดูกสันหลัง", "เครื่องฟื้นฟูเซลล์ระดับอะตอม", "ตัวแปลงพลังงานความร้อนมานา", "เครื่องรบกวนสัญญาณเรดาร์", "โฮเวอร์ไบค์ นีออนไซเบอร์", "สเก็ตบอร์ดแม่เหล็กไฟฟ้า", "รถถังหุ้มเกราะไซเบอร์เนติก", "เจ็ทแพ็คพลาสม่าทะลวงเวหา", "รถสปอร์ตต้านแรงโน้มถ่วง", "โดรนบรรทุกสินค้าขนาดใหญ่", "ชอปเปอร์พลังงานนิวเคลียร์", "กระดานโต้คลื่นเรืองแสง AR", "แคปซูลข้ามมิติเวลาจำลอง", "👑 มังกรจักรกลควอนตัมไร้พ่าย"];
+
+        for (let i = 1; i <= 50; i++) {
+            let catIndex = Math.floor((i - 1) / 10);
+            let rarity = "common";
+            if (i > 10 && i <= 20) rarity = "uncommon";
+            else if (i > 20 && i <= 30) rarity = "rare";
+            else if (i > 30 && i <= 40) rarity = "epic";
+            else if (i > 40) rarity = "legendary";
+
+            WORLD_ITEMS_DATABASE.push({
+                id: `world_${String(i).padStart(2, '0')}`,
+                name: prefixes[i - 1],
+                category: categories[catIndex],
+                rarity: rarity,
+                desc: `วัตถุดิบชิ้นส่วนระดับ ${rarity.toUpperCase()} สำหรับใช้ในการคำนวณประกอบคราฟต์ระบบในเซิร์ฟเวอร์`
+            });
+        }
+
+        const SHOP_DATABASE = [
+            { id: "drill", name: "เครื่องขุดเจาะ AFK ทอง", price: 200, desc: "จำลองการขุดทองอัตโนมัติ" },
+            { id: "stimulant", name: "นาโนสติมูแลนท์เร่งคูณ", price: 150, desc: "เพิ่ม EXP x2" },
+            { id: "boss_key", name: "กุญแจควอนตัมสากล", price: 100, desc: "ใช้เป็นวัตถุดิบเข้าสู้ในห้องบอส" }
+        ];
+
+        const BOSS_DATABASE = [
+            { lv: 1, name: "Core Security AI", rewardClass: "Hacker Skill: Tier 1" },
+            { lv: 2, name: "Firewall Titan", rewardClass: "Network Security Officer" },
+            { lv: 3, name: "Database Devourer", rewardClass: "Data Miner Pro" },
+            { lv: 4, name: "Mainframe Glitch", rewardClass: "System Infiltrator" },
+            { lv: 5, name: "Cyber Rogue Mech", rewardClass: "Cyber Mercenary" },
+            { lv: 6, name: "Quantum Phantom", rewardClass: "Digital Assassin" },
+            { lv: 7, name: "Dark Web Overlord", rewardClass: "Cryptomancer" },
+            { lv: 8, name: "AI Singularity Nexus", rewardClass: "AI Overrider" },
+            { lv: 9, name: "Matrix Architect Avatar", rewardClass: "Neo Code Bender" },
+            { lv: 10, name: "GOD MODE GLITCH REAPER", rewardClass: "🌌 CYBER OVERLORD GOD" }
+        ];
+
+        // ANTI-INFLATION BALANCED CRAFTING RECIPES WITH CHANCES
+        const CRAFTING_RECIPES = [
+            { id: "craft_01", resultName: "ชิปสมองกลสองคอร์ (Epic)", costGold: 1500, chance: 75, rarity: "epic", materials: [{ id: "world_01", qty: 3 }, { id: "world_02", qty: 5 }] },
+            { id: "craft_02", resultName: "ปอดพลังไฮโดรเจน (Epic)", costGold: 3000, chance: 50, rarity: "epic", materials: [{ id: "world_04", qty: 2 }, { id: "world_09", qty: 4 }] },
+            { id: "craft_03", resultName: "โฮเวอร์ไบค์ นีออนไซเบอร์ (Legendary)", costGold: 10000, chance: 35, rarity: "legendary", materials: [{ id: "world_06", qty: 10 }, { id: "world_10", qty: 2 }] },
+            { id: "craft_04", resultName: "รถสปอร์ตต้านแรงโน้มถ่วง (Legendary)", costGold: 25000, chance: 15, rarity: "legendary", materials: [{ id: "world_21", qty: 1 }, { id: "world_28", qty: 5 }] },
+            { id: "craft_05", resultName: "👑 มังกรจักรกลควอนตัม (Legendary)", costGold: 100000, chance: 5, rarity: "legendary", materials: [{ id: "world_23", qty: 2 }, { id: "world_30", qty: 1 }] },
+            // THE IMPOSSIBLE ADMIN ITEM (0.00000000000000000000000000000001% Rate)
+            { id: "craft_admin", resultName: "🚨 ไดรฟ์กู้คืนระบบ Root Admin", costGold: 500000, chance: 1e-32, rarity: "admin", materials: [{ id: "world_10", qty: 10 }, { id: "world_20", qty: 10 }, { id: "world_30", qty: 5 }, { id: "world_40", qty: 5 }, { id: "world_50", qty: 1 }], isAdmin: true }
+        ];
+
+        let gameState = {
+            player: {
+                level: 1, exp: 0, maxExp: 100, gold: 1000, mats: 10, class: "Novice Hacker",
+                str: 10, int: 10, agi: 10, dex: 10, luk: 10, hp: 100, maxHp: 100, mp: 50, maxMp: 50, def: 10, crit: 5, critDmg: 150,
+                equipped: { hat: null, armor: null, pants: null, weapon: null }, inventory: [], godMode: false
+            },
+            mockPlayers: {
+                bot1: { name: "MockBot_01 (NoobCyber)", level: 8, class: "Data Miner Pro", aura: 0 },
+                bot2: { name: "MockBot_02 (CyberMercenary)", level: 35, class: "Cyber Mercenary", aura: 1 },
+                bot3: { name: "MockBot_03 (NetRunner)", level: 64, class: "Cryptomancer", aura: 2 },
+                bot4: { name: "MockBot_04 (NeoGamer)", level: 95, class: "Neo Code Bender", aura: 4 }
+            },
+            stage: 1, enemy: { name: "Cyber Drone", hp: 50, maxHp: 50, atk: 5 },
+            autoFarmActive: false, autoUpgradeActive: false, eventActive: false,
+            buffs: { drillTimer: 0, expTimer: 0 }, attackCooldown: false, bossFighting: false
+        };
+
+        setInterval(() => {
+            if (gameState.buffs.drillTimer > 0) { gameState.buffs.drillTimer--; gameState.player.gold += Math.floor(Math.random() * 10) + 5; }
+            if (gameState.buffs.expTimer > 0) gameState.buffs.expTimer--;
+            if (gameState.autoFarmActive && !gameState.attackCooldown) executeCombatAction();
+            if (gameState.autoUpgradeActive) executeAutoUpgradeTick();
+            updateUI();
+        }, 1000);
+
+        function updateUI() {
+            document.getElementById("txt-gold").innerText = gameState.player.gold.toLocaleString();
+            document.getElementById("txt-level").innerText = gameState.player.level;
+            document.getElementById("txt-exp").innerText = gameState.player.exp;
+            document.getElementById("txt-maxexp").innerText = gameState.player.maxExp;
+            document.getElementById("txt-class").innerText = gameState.player.class;
+            document.getElementById("txt-mat-count").innerText = gameState.player.mats;
+
+            let calc = recalculateStats();
+            document.getElementById("stat-hp").innerText = `${gameState.player.hp}/${calc.maxHp}`;
+            document.getElementById("stat-mp").innerText = `${gameState.player.mp}/${calc.maxMp}`;
+            document.getElementById("stat-def").innerText = calc.def;
+            document.getElementById("stat-crit").innerText = calc.crit + "%";
+            document.getElementById("stat-critdmg").innerText = calc.critDmg + "%";
+            document.getElementById("stat-str").innerText = calc.str;
+            document.getElementById("stat-int").innerText = calc.int;
+            document.getElementById("stat-agi").innerText = calc.agi;
+            document.getElementById("stat-dex").innerText = calc.dex;
+            document.getElementById("stat-luk").innerText = calc.luk;
+
+            document.getElementById("eq-hat").innerText = gameState.player.equipped.hat ? `${gameState.player.equipped.hat.name} (+${gameState.player.equipped.hat.plus})` : "ไม่มี";
+            document.getElementById("eq-armor").innerText = gameState.player.equipped.armor ? `${gameState.player.equipped.armor.name} (+${gameState.player.equipped.armor.plus})` : "ไม่มี";
+            document.getElementById("eq-pants").innerText = gameState.player.equipped.pants ? `${gameState.player.equipped.pants.name} (+${gameState.player.equipped.pants.plus})` : "ไม่มี";
+            document.getElementById("eq-weapon").innerText = gameState.player.equipped.weapon ? `${gameState.player.equipped.weapon.name} (+${gameState.player.equipped.weapon.plus})` : "ไม่มี";
+
+            applyProfileAuraGlow(calc.auraCount);
+            document.getElementById("txt-stage").innerText = gameState.stage;
+            document.getElementById("txt-enemy-name").innerText = gameState.enemy.name;
+            document.getElementById("txt-enemy-hp").innerText = `${gameState.enemy.hp}/${gameState.enemy.maxHp}`;
+            document.getElementById("enemy-hp-bar").style.width = `${(gameState.enemy.hp / gameState.enemy.maxHp) * 100}%`;
+
+            renderInventory();
+            renderRankings(calc.auraCount);
+        }
+
+        function recalculateStats() {
+            let base = { ...gameState.player, maxHp: 100 + (gameState.player.str * 15), maxMp: 50 + (gameState.player.int * 10), def: 10 + Math.floor(gameState.player.str * 0.5), crit: 5 + Math.floor(gameState.player.luk * 0.2), critDmg: 150 + Math.floor(gameState.player.dex * 1.0), auraCount: 0 };
+            for (let slot in gameState.player.equipped) {
+                let item = gameState.player.equipped[slot];
+                if (item) {
+                    let bonus = item.baseVal + (item.plus * 4);
+                    if (item.stat === "crit") base.crit += Math.floor(bonus / 2);
+                    else if (item.stat === "critdmg") base.critDmg += bonus;
+                    else base[item.stat] += bonus;
+                    if (item.plus >= 60) base.auraCount++;
+                }
+            }
+            return base;
+        }
+
+        function applyProfileAuraGlow(count) {
+            let card = document.getElementById("profile-card");
+            let title = document.getElementById("aura-title");
+            card.className = "text-center p-4 rounded-lg bg-gray-950 border relative overflow-hidden ";
+            if (count === 1) { card.classList.add("glow-1", "border-cyan-500"); title.innerText = "⭐ ออร่าไซเบอร์กลายพันธุ์"; title.className = "text-xs font-bold mt-1 text-cyan-400"; }
+            else if (count >= 2 && count < 4) { card.classList.add("glow-2", "border-pink-500"); title.innerText = "🔥 เทพไซเบอร์นีออนสะท้านทุ่ง"; title.className = "text-xs font-bold mt-1 text-pink-400 animate-pulse"; }
+            else if (count === 4) { card.classList.add("glow-god"); title.innerText = "🌌 มหาอภิมหาเทพจุติประดับเซิร์ฟ 👑"; title.className = "text-xs font-bold mt-1 text-yellow-400 tracking-widest"; }
+            else { card.classList.add("border-gray-800"); title.innerText = "ผู้บุกเบิกโลกไซเบอร์"; title.className = "text-xs font-bold mt-1 text-gray-500"; }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.replaceWith(btn.cloneNode(true))); 
+            // Reattach Event listeners dynamically simple approach
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            
+            if (tabId === 'boss') renderBossRooms();
+            if (tabId === 'upgrade') renderUpgradeInventory();
+            if (tabId === 'shop') renderShopItems();
+            if (tabId === 'craft') renderCraftingRecipes();
+        }
+
+        function manualAttack() {
+            if (gameState.attackCooldown) return;
+            gameState.attackCooldown = true;
+            document.getElementById("btn-attack").disabled = true;
+            document.getElementById("enemy-sprite").classList.add("hit-effect");
+            setTimeout(() => { executeCombatAction(); document.getElementById("enemy-sprite").classList.remove("hit-effect"); gameState.attackCooldown = false; document.getElementById("btn-attack").disabled = false; }, 200);
+        }
+
+        function toggleAutoFarm() {
+            gameState.autoFarmActive = !gameState.autoFarmActive;
+            document.getElementById("btn-autofarm").innerText = gameState.autoFarmActive ? "🔒 ปิด Auto Farm" : "🔓 เปิด Auto Farm";
+        }
+
+        function executeCombatAction() {
+            let calc = recalculateStats();
+            let isCrit = Math.random() * 100 < calc.crit;
+            let dmg = Math.floor(calc.str * 1.5) + Math.floor(Math.random() * 5);
+            if (isCrit) dmg = Math.floor(dmg * (calc.critDmg / 100));
+            gameState.enemy.hp -= dmg;
+            logCombat(`💥 โจมตีสร้างดาเมจ ${isCrit ? '🔥 CRITICAL ' : ''}${dmg}`);
+
+            if (gameState.enemy.hp <= 0) {
+                gameState.player.gold += Math.floor(Math.random() * 20) + (gameState.stage * 6);
+                let expReward = Math.floor(Math.random() * 10) + 8;
+                if (gameState.buffs.expTimer > 0) expReward *= 2;
+                gameState.player.exp += expReward;
+
+                if (Math.random() * 100 < 40) {
+                    let randItem = WORLD_ITEMS_DATABASE[Math.floor(Math.random() * WORLD_ITEMS_DATABASE.length)];
+                    addItemToInventory("player", randItem.id, 1);
+                    logCombat(`🎁 ดรอปไอเทม [${randItem.name}]`);
+                }
+                gameState.stage++;
+                generateNextMonster();
+                checkLevelUp();
+            }
+            updateUI();
+        }
+
+        function generateNextMonster() { gameState.enemy.maxHp = 50 + (gameState.stage * 20); gameState.enemy.hp = gameState.enemy.maxHp; gameState.enemy.name = "Cyberfiend v" + gameState.stage; }
+        function checkLevelUp() { if (gameState.player.exp >= gameState.player.maxExp) { gameState.player.exp -= gameState.player.maxExp; gameState.player.level++; gameState.player.maxExp = Math.floor(gameState.player.maxExp * 1.3); gameState.player.mats += 5; } }
+        function logCombat(msg) { const container = document.getElementById("combat-log"); container.innerHTML += `<div>${msg}</div>`; container.scrollTop = container.scrollHeight; }
+
+        // --- QUANTUM CRAFTING ENGINE WITH RARITIES AND SYSTEM FAILURE (ANTI-INFLATION) ---
+        function renderCraftingRecipes() {
+            const container = document.getElementById("crafting-recipes-list"); container.innerHTML = "";
+            CRAFTING_RECIPES.forEach(recipe => {
+                let div = document.createElement("div");
+                let rConfig = RARITY_MAP[recipe.rarity];
+                div.className = `p-4 border rounded-xl flex flex-col justify-between text-xs ${rConfig.bg}`;
+                
+                let matRequirementsText = recipe.materials.map(mat => {
+                    let itemDef = WORLD_ITEMS_DATABASE.find(w => w.id === mat.id);
+                    let myCount = countItemInInventory("player", mat.id);
+                    let mConfig = RARITY_MAP[itemDef.rarity];
+                    return `<span class="${myCount >= mat.qty ? 'text-green-400' : 'text-red-400'}">■ ${itemDef.name} [${myCount}/${mat.qty}]</span>`;
+                }).join("<br>");
+
+                // Formatted display text for the exact chance
+                let chanceDisplay = recipe.chance >= 1 ? recipe.chance + "%" : "0.00000000000000000000000000000001%";
+
+                div.innerHTML = `
+                    <div class="space-y-1">
+                        <p class="font-bold text-sm ${rConfig.color}">🔨 ผลลัพธ์: ${recipe.resultName}</p>
+                        <p class="text-[10px] text-gray-400">ระดับความหายาก: <span class="font-bold underline">${rConfig.name}</span></p>
+                        <p class="text-[11px] font-mono mt-2">${matRequirementsText}</p>
+                        <p class="text-yellow-500 font-bold mt-1">💰 ค่าคอมไพล์: ${recipe.costGold.toLocaleString()} ทอง</p>
+                        <p class="text-orange-400 font-bold">🎯 อัตราสำเร็จ: ${chanceDisplay}</p>
+                    </div>
+                    <button onclick="executeCraft('${recipe.id}')" class="mt-3 bg-gray-800 hover:bg-green-700 text-white font-bold py-1.5 rounded text-center border border-gray-700 transition-colors">
+                        ⚙️ เริ่มคราฟต์ระบบไอเทม
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function executeCraft(recipeId) {
+            let recipe = CRAFTING_RECIPES.find(r => r.id === recipeId);
+            if (!recipe) return;
+            if (gameState.player.gold < recipe.costGold) { alert("❌ เครดิตทองคำไม่เพียงพอสำหรับการคอมไพล์"); return; }
+            
+            let canCraft = true;
+            recipe.materials.forEach(mat => { if (countItemInInventory("player", mat.id) < mat.qty) canCraft = false; });
+            if (!canCraft) { alert("❌ ชิ้นส่วนคราฟต์ในคลังสารสนเทศของคุณมีไม่ครบ"); return; }
+
+            // Consume materials immediately (Inflation control protection)
+            gameState.player.gold -= recipe.costGold;
+            recipe.materials.forEach(mat => { removeItemFromInventory("player", mat.id, mat.qty); });
+
+            // Random Check roll
+            let roll = Math.random() * 100;
+            if (roll < recipe.chance) {
+                // SUCCESS
+                if (recipe.isAdmin) {
+                    alert(`🎉 [ปาฏิหาริย์สำเร็จ!] คุณกู้คืนระบบ Root Admin สำเร็จ!\n🔓 รหัสผ่านแอดมินคือ: 1150 \n(สามารถคลิกเมนู Admin Panel ขวาบนไปใช้งานได้ทันที!)`);
+                } else {
+                    let slots = ["hat", "armor", "pants", "weapon"];
+                    let randSlot = slots[Math.floor(Math.random() * slots.length)];
+                    let pool = FASHION_DATABASE[randSlot];
+                    let targetFashion = pool[Math.floor(Math.random() * pool.length)];
+
+                    let finalItem = {
+                        instanceId: randSlot + "_" + Date.now(),
+                        id: targetFashion.id, name: `[CRAFTED] ${targetFashion.name}`,
+                        type: randSlot, stat: targetFashion.stat, baseVal: targetFashion.val * 2, plus: 0, rarity: recipe.rarity, desc: "คอมไพล์สมบูรณ์"
+                    };
+                    gameState.player.inventory.push(finalItem);
+                    alert(`🔨 คราฟต์สำเร็จ! คุณได้รับอุปกรณ์แฟชั่น: ${finalItem.name}`);
+                }
+            } else {
+                // FAILURE ANTI-INFLATION EFFECT
+                alert(`❌ [คอมไพล์ล้มเหลว!] โครงสร้างโมเลกุลข้อมูลแตกสลาย วัตถุดิบทั้งหมดถูกเผาทำลายเพื่อป้องกันปัญหาเงินเฟ้อในเซิร์ฟเวอร์!`);
+            }
+            renderCraftingRecipes();
+            updateUI();
+        }
+
+        // --- SUSPENSEFUL DELAYED BOSS CHALLENGE SYSTEM ---
+        function renderBossRooms() {
+            const container = document.getElementById("boss-list"); container.innerHTML = "";
+            BOSS_DATABASE.forEach(boss => {
+                let div = document.createElement("div"); div.className = "p-3 bg-gray-950 border border-gray-800 rounded-xl flex justify-between items-center text-xs";
+                div.innerHTML = `<div><p class="font-bold text-red-500 font-['Orbitron']">ROOM ${boss.lv}: ${boss.name}</p><p class="text-[10px] text-gray-400">💼 คลาส: ${boss.rewardClass}</p></div>
+                <button id="btn-boss-${boss.lv}" onclick="challengeBoss(${boss.lv})" class="bg-red-950 border border-red-800 text-red-400 px-3 py-1.5 rounded hover:bg-red-900 transition-colors font-bold">ท้าทาย</button>`;
+                container.appendChild(div);
+            });
+        }
+
+        function challengeBoss(lv) {
+            if (gameState.bossFighting) return;
+            let idx = gameState.player.inventory.findIndex(i => i.type === "key");
+            if (idx === -1 && !gameState.player.godMode) { alert("❌ คุณจำเป็นต้องมี กุญแจควอนตัมสากล ในคลังเพื่อเปิดประตูห้องบอส"); return; }
+            
+            if (!gameState.player.godMode) gameState.player.inventory.splice(idx, 1);
+            
+            // Activate Delayed Combat State
+            gameState.bossFighting = true;
+            document.getElementById("boss-loading-status").classList.remove("hidden");
+            
+            // Disable all boss target buttons to block exploit spams
+            BOSS_DATABASE.forEach(b => {
+                let btn = document.getElementById(`btn-boss-${b.lv}`);
+                if (btn) btn.disabled = true;
+            });
+
+            setTimeout(() => {
+                // Resolve combat outcome after 2.5s delay
+                let boss = BOSS_DATABASE.find(b => b.lv === lv);
+                if (Math.random() * 100 <= Math.max(10, 100 - (lv * 8)) || gameState.player.godMode) {
+                    gameState.player.class = boss.rewardClass;
+                    alert(`🏆 [ชัยชนะเสร็จสิ้น!] คุณสามารถบดขยี้ ${boss.name} ได้สำเร็จ และได้รับการแต่งตั้งคลาสเป็น: ${boss.rewardClass}`);
+                } else {
+                    alert(`💀 [พ่ายแพ้ยับเยิน!] ระบบความปลอดภัยของบอสทำการดีดตัวตนของคุณออกจากห้องประมวลผล ดาเมจไม่เพียงพอ`);
+                }
+
+                // Restore combat state
+                gameState.bossFighting = false;
+                document.getElementById("boss-loading-status").classList.add("hidden");
+                renderBossRooms();
+                updateUI();
+            }, 2500);
+        }
+
+        // --- INVENTORY ENGINE ---
+        function countItemInInventory(target, itemId) { return gameState.player.inventory.filter(i => i.id === itemId).reduce((acc, curr) => acc + (curr.qty || 1), 0); }
+        function addItemToInventory(target, itemId, qty) {
+            let inv = gameState.player.inventory; let itemDef = WORLD_ITEMS_DATABASE.find(w => w.id === itemId); if (!itemDef) return;
+            let existing = inv.find(i => i.id === itemId);
+            if (existing) existing.qty = (existing.qty || 1) + qty;
+            else inv.push({ instanceId: "world_" + Date.now() + "_" + Math.random(), id: itemDef.id, name: itemDef.name, type: "openworld", qty: qty, rarity: itemDef.rarity, desc: itemDef.desc });
+        }
+        function removeItemFromInventory(target, itemId, qty) {
+            let inv = gameState.player.inventory; let existing = inv.find(i => i.id === itemId);
+            if (existing) { existing.qty -= qty; if (existing.qty <= 0) inv.splice(inv.indexOf(existing), 1); }
+        }
+
+        function rollGacha(slotType) {
+            if (gameState.player.gold < 500) { alert("เครดิตทองคำไม่พอ"); return; }
+            gameState.player.gold -= 500; const display = document.getElementById("gacha-display");
+            let counter = 0;
+            let spin = setInterval(() => {
+                let p = FASHION_DATABASE[slotType]; display.innerText = `🎰 SPINNING: ${p[Math.floor(Math.random() * p.length)].name}`; counter++;
+                if(counter > 5) {
+                    clearInterval(spin); let pool = FASHION_DATABASE[slotType]; let selected = pool[Math.floor(Math.random() * pool.length)];
+                    let newItem = { instanceId: slotType + "_" + Date.now(), id: selected.id, name: selected.name, type: slotType, stat: selected.stat, baseVal: selected.val, plus: 0, rarity: selected.rarity };
+                    gameState.player.inventory.push(newItem); display.innerHTML = `🎁 ได้รับ: <span class="text-yellow-400 font-bold">${newItem.name}</span>`; updateUI();
+                }
+            }, 100);
+        }
+
+        function renderUpgradeInventory() {
+            const container = document.getElementById("upgrade-inventory"); container.innerHTML = "";
+            let fashion = gameState.player.inventory.filter(i => ['hat','armor','pants','weapon'].includes(i.type));
+            fashion.forEach(item => {
+                let div = document.createElement("div"); div.className = "p-2 bg-gray-950 rounded border border-gray-800 flex justify-between items-center text-xs";
+                div.innerHTML = `<div><p class="font-bold text-white">${item.name} <span class="text-pink-400">[+${item.plus}]</span></p></div>
+                <button onclick="upgradeFashionItem('${item.instanceId}')" class="bg-cyan-600 px-3 py-1 rounded font-bold">🔺 อัปเกรด</button>`;
+                container.appendChild(div);
+            });
+        }
+        function upgradeFashionItem(instanceId) {
+            let item = gameState.player.inventory.find(i => i.instanceId === instanceId); if (!item) return;
+            if (gameState.player.gold < (item.plus + 1) * 100) return;
+            gameState.player.gold -= (item.plus + 1) * 100; item.plus++; renderUpgradeInventory(); updateUI();
+        }
+        function toggleAutoUpgrade() { gameState.autoUpgradeActive = !gameState.autoUpgradeActive; }
+        function executeAutoUpgradeTick() { let item = gameState.player.inventory.find(i => ['hat','armor','pants','weapon'].includes(i.type) && i.plus < 99); if (item) upgradeFashionItem(item.instanceId); }
+
+        function renderShopItems() {
+            const container = document.getElementById("shop-items-container"); container.innerHTML = "";
+            SHOP_DATABASE.forEach(item => {
+                let div = document.createElement("div"); div.className = "p-3 bg-gray-950 border border-gray-800 rounded-lg flex flex-col justify-between text-xs";
+                div.innerHTML = `<div><h4 class="font-bold text-yellow-400">${item.name}</h4></div><button onclick="buyShopItem('${item.id}', ${item.price})" class="bg-yellow-600 text-white font-bold p-1 rounded mt-2">ซื้อ ${item.price} ทอง</button>`;
+                container.appendChild(div);
+            });
+        }
+        function buyShopItem(id, price) {
+            if (gameState.player.gold < price) return; gameState.player.gold -= price;
+            if (id === "drill") gameState.buffs.drillTimer += 900; else if (id === "stimulant") gameState.buffs.expTimer += 300;
+            else gameState.player.inventory.push({ instanceId: "key_" + Date.now(), type: "key", name: "🎫 กุญแจควอนตัมสากล" });
+            updateUI();
+        }
+
+        function renderInventory() {
+            const container = document.getElementById("player-inventory"); container.innerHTML = "";
+            gameState.player.inventory.forEach(item => {
+                let div = document.createElement("div");
+                let rConfig = RARITY_MAP[item.rarity || "common"];
+                div.className = `p-2 border rounded text-[11px] flex flex-col justify-between ${rConfig.bg}`;
+                let countTxt = item.qty ? ` (x${item.qty})` : '';
+                
+                div.innerHTML = `
+                    <div>
+                        <p class="font-bold text-white truncate">${item.name}${countTxt}</p>
+                        <p class="text-[9px] font-mono tracking-tighter ${rConfig.color}">✦ ${rConfig.name}</p>
+                    </div>
+                    ${['hat','armor','pants','weapon'].includes(item.type) ? `<button onclick="toggleEquipItem('${item.instanceId}')" class="bg-blue-600 text-white w-full text-[9px] py-0.5 rounded mt-1">สวมใส่</button>` : ''}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleEquipItem(instanceId) {
+            let item = gameState.player.inventory.find(i => i.instanceId === instanceId); if (!item) return;
+            if (gameState.player.equipped[item.type] && gameState.player.equipped[item.type].instanceId === item.instanceId) gameState.player.equipped[item.type] = null;
+            else gameState.player.equipped[item.type] = item; updateUI();
+        }
+
+        function renderRankings(playerAura) {
+            const tbody = document.getElementById("rank-table-body"); tbody.innerHTML = "";
+            let board = [
+                { name: "คุณ (ผู้เล่น)", class: gameState.player.class, level: gameState.player.level, aura: playerAura, isPlayer: true },
+                { name: gameState.mockPlayers.bot4.name, class: gameState.mockPlayers.bot4.class, level: gameState.mockPlayers.bot4.level, aura: 4 },
+                { name: gameState.mockPlayers.bot3.name, class: gameState.mockPlayers.bot3.class, level: gameState.mockPlayers.bot3.level, aura: 2 }
+            ];
+            board.sort((a,b) => (b.level + (b.aura*100)) - (a.level + (a.aura*100)));
+            board.forEach((u, i) => {
+                let tr = document.createElement("tr"); tr.className = u.isPlayer ? "bg-cyan-950/40 text-cyan-300 font-bold" : "border-b border-gray-950";
+                tr.innerHTML = `<td class="p-3 font-mono">${i+1}</td><td class="p-3">${u.name}</td><td class="p-3 text-gray-400">${u.class}</td><td class="p-3 text-yellow-400">${u.level}</td><td class="p-3 text-[11px]">${u.aura >= 4 ? '👑 มหาเทพ' : '❌ ปกติ'}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openAdminModal() { document.getElementById("admin-modal").classList.remove("hidden"); }
+        function closeAdminModal() { document.getElementById("admin-modal").classList.add("hidden"); }
+        function authenticateAdmin() {
+            if (document.getElementById("admin-pass-input").value === "1150") {
+                document.getElementById("admin-auth").classList.add("hidden");
+                document.getElementById("admin-panel").classList.remove("hidden");
+                const select = document.getElementById("adm-fashion-id"); select.innerHTML = "";
+                WORLD_ITEMS_DATABASE.forEach(i => { let opt = document.createElement("option"); opt.value = `world:${i.id}`; opt.innerText = `[WORLD] ${i.name}`; select.appendChild(opt); });
+            } else { alert("รหัสผ่านไม่ถูกต้อง"); }
+        }
+        function adminGiveGold() { gameState.player.gold += 50000; updateUI(); }
+        function adminGiveMat() { gameState.player.mats += 100; updateUI(); }
+        function adminSpawnItemReal() {
+            const val = document.getElementById("adm-fashion-id").value;
+            const qty = parseInt(document.getElementById("adm-item-qty").value) || 1;
+            let parts = val.split(":"); if (parts[0] === "world") addItemToInventory("player", parts[1], qty);
+            alert("เสกไอเทมเสร็จสิ้น"); updateUI();
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
